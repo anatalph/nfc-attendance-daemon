@@ -1,6 +1,9 @@
 node_modules/
+.npm-cache/
 build/
 *.node
+data/*.sqlite*
+logs/*.log
 attendance.sqlite
 attendance.sqlite-wal
 attendance.sqlite-shm

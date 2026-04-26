@@ -1,0 +1,7 @@
+node_modules/
+build/
+*.node
+attendance.sqlite
+attendance.sqlite-wal
+attendance.sqlite-shm
+.DS_Store

@@ -8,7 +8,7 @@
   <key>ProgramArguments</key>
   <array>
     <string>/Users/developer/.nvm/versions/node/v20.20.2/bin/node</string>
-    <string>/Users/developer/nfc-attendance-daemon/src/index.js</string>
+    <string>/Users/developer/nfc-attendance-daemon/dist/src/index.js</string>
   </array>
 
   <key>WorkingDirectory</key>

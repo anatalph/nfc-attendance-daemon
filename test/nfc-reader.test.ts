@@ -1,6 +1,4 @@
-'use strict';
-
-const { NfcReader } = require('../src/nfc-reader');
+import { NfcReader } from '../src/nfc-reader';
 
 const mockDevicesInstance = {
   on: jest.fn(),
@@ -12,24 +10,19 @@ jest.mock('smartcard', () => ({
   Devices: jest.fn(() => mockDevicesInstance),
 }));
 
-const { Devices } = require('smartcard');
-
-function getListeners(eventName) {
+function getListeners(eventName: string): Function[] {
   const calls = mockDevicesInstance.on.mock.calls.filter(
-    (c) => c[0] === eventName
+    (c: [string]) => c[0] === eventName
   );
-  return calls.map((c) => c[1]);
+  return calls.map((c: [string, Function]) => c[1]);
 }
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockDevicesInstance.on.mockClear();
-  mockDevicesInstance.start.mockClear();
-  mockDevicesInstance.stop.mockClear();
 });
 
 describe('NfcReader', () => {
-  function createReader(opts = {}) {
+  function createReader(opts: { onUid?: jest.Mock; logger?: { info: jest.Mock; warn: jest.Mock; error: jest.Mock; debug: jest.Mock } } = {}) {
     const onUid = opts.onUid || jest.fn();
     const logger = opts.logger || {
       info: jest.fn(),
@@ -59,6 +52,7 @@ describe('NfcReader', () => {
 
     test('calls Devices constructor once', () => {
       createReader();
+      const { Devices } = require('smartcard');
       expect(Devices).toHaveBeenCalledTimes(1);
     });
   });
@@ -71,7 +65,7 @@ describe('NfcReader', () => {
         transmit: jest.fn().mockResolvedValue(Buffer.from([0xa1, 0xb2, 0x90, 0x00])),
       };
 
-      const handler = getListeners('card-inserted')[0];
+      const handler = getListeners('card-inserted')[0] as Function;
       await handler({ card });
 
       expect(onUid).toHaveBeenCalledTimes(1);
@@ -85,7 +79,7 @@ describe('NfcReader', () => {
         transmit: jest.fn().mockResolvedValue(Buffer.from([0xa1, 0xb2, 0x61, 0x82])),
       };
 
-      const handler = getListeners('card-inserted')[0];
+      const handler = getListeners('card-inserted')[0] as Function;
       await handler({ card });
 
       expect(onUid).not.toHaveBeenCalled();
@@ -96,26 +90,26 @@ describe('NfcReader', () => {
     });
 
     test('response shorter than 2 bytes is skipped', async () => {
-      const { reader, onUid, logger } = createReader();
+      const { reader, onUid } = createReader();
 
       const card = {
         transmit: jest.fn().mockResolvedValue(Buffer.from([0x90])),
       };
 
-      const handler = getListeners('card-inserted')[0];
+      const handler = getListeners('card-inserted')[0] as Function;
       await handler({ card });
 
       expect(onUid).not.toHaveBeenCalled();
     });
 
     test('empty UID after stripping SW bytes is skipped', async () => {
-      const { reader, onUid, logger } = createReader();
+      const { reader, onUid } = createReader();
 
       const card = {
         transmit: jest.fn().mockResolvedValue(Buffer.from([0x90, 0x00])),
       };
 
-      const handler = getListeners('card-inserted')[0];
+      const handler = getListeners('card-inserted')[0] as Function;
       await handler({ card });
 
       expect(onUid).not.toHaveBeenCalled();
@@ -132,7 +126,7 @@ describe('NfcReader', () => {
         ),
       };
 
-      const handler = getListeners('card-inserted')[0];
+      const handler = getListeners('card-inserted')[0] as Function;
 
       await handler({ card });
       expect(onUid).toHaveBeenCalledTimes(1);
@@ -150,18 +144,18 @@ describe('NfcReader', () => {
         ),
       };
 
-      const handler = getListeners('card-inserted')[0];
+      const handler = getListeners('card-inserted')[0] as Function;
 
       await handler({ card });
       expect(onUid).toHaveBeenCalledTimes(1);
 
       const realNow = Date.now;
-      Date.now = jest.fn(() => realNow() + 3001);
+      jest.spyOn(Date, 'now').mockReturnValue(realNow() + 3001);
 
       await handler({ card });
       expect(onUid).toHaveBeenCalledTimes(2);
 
-      Date.now = realNow;
+      jest.restoreAllMocks();
     });
 
     test('different UIDs are both allowed within 3s', async () => {
@@ -178,7 +172,7 @@ describe('NfcReader', () => {
         ),
       };
 
-      const handler = getListeners('card-inserted')[0];
+      const handler = getListeners('card-inserted')[0] as Function;
 
       await handler({ card: cardA });
       await handler({ card: cardB });
@@ -192,7 +186,7 @@ describe('NfcReader', () => {
   describe('graceful disconnects', () => {
     test('reader-detached event does not throw', () => {
       const { logger } = createReader();
-      const handler = getListeners('reader-detached')[0];
+      const handler = getListeners('reader-detached')[0] as Function;
 
       expect(() => handler({ name: 'ACR155U' })).not.toThrow();
       expect(logger.warn).toHaveBeenCalledWith(
@@ -203,7 +197,7 @@ describe('NfcReader', () => {
 
     test('error event does not throw', () => {
       const { logger } = createReader();
-      const handler = getListeners('error')[0];
+      const handler = getListeners('error')[0] as Function;
 
       expect(() => handler(new Error('PC/SC service down'))).not.toThrow();
       expect(logger.error).toHaveBeenCalledWith(
@@ -219,7 +213,7 @@ describe('NfcReader', () => {
         transmit: jest.fn().mockRejectedValue(new Error('Transmit failed')),
       };
 
-      const handler = getListeners('card-inserted')[0];
+      const handler = getListeners('card-inserted')[0] as Function;
       await handler({ card });
 
       expect(onUid).not.toHaveBeenCalled();
@@ -247,7 +241,7 @@ describe('NfcReader', () => {
   describe('logging', () => {
     test('reader-attached logs info', () => {
       const { logger } = createReader();
-      const handler = getListeners('reader-attached')[0];
+      const handler = getListeners('reader-attached')[0] as Function;
       handler({ name: 'ACR155U' });
       expect(logger.info).toHaveBeenCalledWith(
         expect.objectContaining({ reader: 'ACR155U' }),
@@ -257,7 +251,7 @@ describe('NfcReader', () => {
 
     test('card-removed logs debug', () => {
       const { logger } = createReader();
-      const handler = getListeners('card-removed')[0];
+      const handler = getListeners('card-removed')[0] as Function;
       handler({ reader: { name: 'ACR155U' } });
       expect(logger.debug).toHaveBeenCalledWith(
         expect.objectContaining({ reader: 'ACR155U' }),
@@ -268,7 +262,7 @@ describe('NfcReader', () => {
 
   describe('constructor validation', () => {
     test('throws if onUid is not provided', () => {
-      expect(() => new NfcReader({})).toThrow(TypeError);
+      expect(() => new NfcReader({ onUid: undefined as unknown as (uid: string) => void })).toThrow(TypeError);
     });
   });
 });

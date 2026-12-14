@@ -1,22 +1,20 @@
-'use strict';
-
-const { createLogger } = require('./logger');
-const { initDb } = require('./db');
-const { NfcReader } = require('./nfc-reader');
+import { createLogger } from './logger';
+import { initDb } from './db';
+import { NfcReader } from './nfc-reader';
 
 const logger = createLogger();
 
 const { db, insertStmt } = initDb();
 
 const reader = new NfcReader({
-  onUid: (uid) => {
+  onUid: (uid: string) => {
     insertStmt.run(uid, new Date().toISOString());
     logger.info({ uid }, 'Attendance recorded');
   },
   logger,
 });
 
-function shutdown(signal) {
+function shutdown(signal: string): void {
   logger.info({ signal }, 'Shutting down');
   reader.stop();
   db.close();

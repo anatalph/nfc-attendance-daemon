@@ -1,10 +1,8 @@
-'use strict';
+import Database from 'better-sqlite3';
+import fs from 'fs';
+import path from 'path';
 
-const Database = require('better-sqlite3');
-const fs = require('fs');
-const path = require('path');
-
-function initDb(dbPath) {
+export function initDb(dbPath?: string): { db: Database.Database; insertStmt: Database.Statement } {
   const resolvedPath = dbPath || 'data/attendance.sqlite';
 
   const dir = path.dirname(resolvedPath);
@@ -26,5 +24,3 @@ function initDb(dbPath) {
 
   return { db, insertStmt };
 }
-
-module.exports = { initDb };

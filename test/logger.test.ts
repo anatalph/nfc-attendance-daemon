@@ -1,12 +1,10 @@
-'use strict';
-
-const { createLogger } = require('../src/logger');
-const fs = require('fs');
-const path = require('path');
-const os = require('os');
+import { createLogger } from '../src/logger';
+import fs from 'fs';
+import path from 'path';
+import os from 'os';
 
 describe('createLogger', () => {
-  test('returns a valid pino logger instance', () => {
+  test('returns logger instance', () => {
     const logger = createLogger();
     expect(logger).toBeDefined();
     expect(typeof logger.info).toBe('function');
@@ -20,7 +18,7 @@ describe('createLogger', () => {
     expect(logger.level).toBe('info');
   });
 
-  test('accepts custom level option', () => {
+  test('accepts level option', () => {
     const logger = createLogger({ level: 'debug' });
     expect(logger.level).toBe('debug');
   });
@@ -33,10 +31,8 @@ describe('createLogger', () => {
     logger.info('test-attendance-message');
 
     setTimeout(() => {
-      expect(fs.existsSync(logFile)).toBe(true);
       const content = fs.readFileSync(logFile, 'utf8');
       expect(content).toContain('test-attendance-message');
-
       fs.rmSync(tmpDir, { recursive: true, force: true });
       done();
     }, 500);

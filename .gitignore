@@ -1,6 +1,7 @@
 node_modules/
 .npm-cache/
 build/
+dist/
 *.node
 data/*.sqlite*
 logs/*.log

@@ -1,2 +1,0 @@
-{"level":30,"time":1777176328537,"pid":3838,"hostname":"mbp.local","msg":"NFC attendance daemon started"}
-{"level":30,"time":1777176329971,"pid":3838,"hostname":"mbp.local","signal":"SIGTERM","msg":"Shutting down"}
